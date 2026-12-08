@@ -20,3 +20,7 @@ compile_commands.json
 
 # Bazel symlinks
 bazel-*
+
+# Local markdowns
+handoff.md
+project_roadmap.md

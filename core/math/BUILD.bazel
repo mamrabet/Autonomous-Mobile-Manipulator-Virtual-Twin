@@ -1,0 +1,57 @@
+# Bazel build and test targets for the pure C++20 //core/math package.
+
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "angles",
+    srcs = ["angles.cpp"],
+    hdrs = ["angles.hpp"],
+)
+
+cc_library(
+    name = "pose2d",
+    hdrs = ["pose2d.hpp"],
+    deps = [":angles"],
+)
+
+cc_library(
+    name = "transform2d",
+    srcs = ["transform2d.cpp"],
+    hdrs = ["transform2d.hpp"],
+    deps = [
+        ":angles",
+        ":pose2d",
+    ],
+)
+
+# Umbrella target for downstream packages depending on //core/math.
+cc_library(
+    name = "math",
+    deps = [
+        ":angles",
+        ":pose2d",
+        ":transform2d",
+    ],
+)
+
+cc_test(
+    name = "angles_test",
+    srcs = ["angles_test.cpp"],
+    deps = [
+        ":angles",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "transform2d_test",
+    srcs = ["transform2d_test.cpp"],
+    deps = [
+        ":angles",
+        ":pose2d",
+        ":transform2d",
+        "@googletest//:gtest_main",
+    ],
+)
