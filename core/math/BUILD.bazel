@@ -26,18 +26,45 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "vec3d",
+    hdrs = ["vec3d.hpp"],
+)
+
+cc_library(
+    name = "quaternion",
+    srcs = ["quaternion.cpp"],
+    hdrs = ["quaternion.hpp"],
+    deps = [":vec3d"],
+)
+
+cc_library(
+    name = "transform3d",
+    srcs = ["transform3d.cpp"],
+    hdrs = ["transform3d.hpp"],
+    deps = [
+        ":quaternion",
+        ":transform2d",
+        ":vec3d",
+    ],
+)
+
 # Umbrella target for downstream packages depending on //core/math.
 cc_library(
     name = "math",
     deps = [
         ":angles",
         ":pose2d",
+        ":quaternion",
         ":transform2d",
+        ":transform3d",
+        ":vec3d",
     ],
 )
 
 cc_test(
     name = "angles_test",
+    size = "small",
     srcs = ["angles_test.cpp"],
     deps = [
         ":angles",
@@ -47,11 +74,26 @@ cc_test(
 
 cc_test(
     name = "transform2d_test",
+    size = "small",
     srcs = ["transform2d_test.cpp"],
     deps = [
         ":angles",
         ":pose2d",
         ":transform2d",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "transform3d_test",
+    size = "small",
+    srcs = ["transform3d_test.cpp"],
+    deps = [
+        ":angles",
+        ":quaternion",
+        ":transform2d",
+        ":transform3d",
+        ":vec3d",
         "@googletest//:gtest_main",
     ],
 )
