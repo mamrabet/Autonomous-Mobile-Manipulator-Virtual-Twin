@@ -31,8 +31,8 @@ struct PurePursuitConfig {
  * @brief Planar body-frame velocity command produced by a path follower.
  */
 struct VelocityCommand {
-  double linear_x{0.0};    ///< Forward velocity v [m/s].
-  double angular_z{0.0};   ///< Yaw turn rate omega [rad/s] (+CCW / left).
+  double linear_x{0.0};      ///< Forward velocity v [m/s].
+  double angular_z{0.0};     ///< Yaw turn rate omega [rad/s] (+CCW / left).
   bool goal_reached{false};  ///< True once within goal_tolerance of the final waypoint.
 };
 

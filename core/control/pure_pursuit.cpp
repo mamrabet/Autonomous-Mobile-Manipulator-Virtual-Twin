@@ -80,8 +80,8 @@ VelocityCommand PurePursuitController::compute(
   // Curvature-regulated linear speed: slow down smoothly on sharp turns.
   const double linear_v = std::clamp(config_.linear_velocity / (1.0 + std::abs(curvature)),
                                      config_.min_linear_velocity, config_.linear_velocity);
-  const double angular_w = std::clamp(linear_v * curvature, -config_.max_angular_velocity,
-                                      config_.max_angular_velocity);
+  const double angular_w =
+      std::clamp(linear_v * curvature, -config_.max_angular_velocity, config_.max_angular_velocity);
 
   return VelocityCommand{linear_v, angular_w, false};
 }
