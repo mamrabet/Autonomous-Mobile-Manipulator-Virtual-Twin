@@ -8,6 +8,24 @@ cc_library(
     hdrs = ["pid.hpp"],
 )
 
+cc_library(
+    name = "pure_pursuit",
+    srcs = ["pure_pursuit.cpp"],
+    hdrs = ["pure_pursuit.hpp"],
+    deps = [
+        "//core/math:pose2d",
+        "//core/math:transform2d",
+    ],
+)
+
+cc_library(
+    name = "control",
+    deps = [
+        ":pid",
+        ":pure_pursuit",
+    ],
+)
+
 cc_test(
     name = "pid_test",
     size = "small",
@@ -18,10 +36,14 @@ cc_test(
     ],
 )
 
-# TODO (Part 2A — Pure Pursuit):
-#   - cc_library "pure_pursuit": srcs = ["pure_pursuit.cpp"], hdrs = ["pure_pursuit.hpp"],
-#                                deps = ["//core/math:pose2d", "//core/math:transform2d"]
-#   - cc_library "control":      umbrella library depending on [":pid", ":pure_pursuit"]
-#   - cc_test "pure_pursuit_test": size = "small", srcs = ["pure_pursuit_test.cpp"],
-#                                  deps = [":pure_pursuit", "//core/math:angles",
-#                                          "//core/math:pose2d", "@googletest//:gtest_main"]
+cc_test(
+    name = "pure_pursuit_test",
+    size = "small",
+    srcs = ["pure_pursuit_test.cpp"],
+    deps = [
+        ":pure_pursuit",
+        "//core/math:angles",
+        "//core/math:pose2d",
+        "@googletest//:gtest_main",
+    ],
+)
