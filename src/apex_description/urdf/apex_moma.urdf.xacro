@@ -2,6 +2,11 @@
 <!-- Top-level URDF/Xacro robot assembly for the apex_moma Autonomous Mobile Manipulator. -->
 <robot name="apex_moma" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+  <!-- Optional simulation flags (kept off by default so apex_description stays standalone) -->
+  <xacro:arg name="use_sim" default="false"/>
+  <xacro:arg name="enable_camera" default="false"/>
+  <xacro:arg name="controllers_yaml" default=""/>
+
   <!-- Core modular components -->
   <xacro:include filename="$(find apex_description)/urdf/inertial_macros.xacro"/>
   <xacro:include filename="$(find apex_description)/urdf/mobile_base.xacro"/>
@@ -10,5 +15,13 @@
   <!-- Instantiate differential-drive mobile base and sensor suite -->
   <xacro:apex_mobile_base/>
   <xacro:apex_sensors parent_link="base_link"/>
+
+  <!-- Gazebo Harmonic physics, sensors, and ros2_control plugins (enabled in simulation) -->
+  <xacro:if value="$(arg use_sim)">
+    <xacro:include filename="$(find apex_description)/urdf/gazebo.xacro"/>
+    <xacro:include filename="$(find apex_description)/urdf/ros2_control.xacro"/>
+    <xacro:apex_gazebo enable_camera="$(arg enable_camera)"/>
+    <xacro:apex_ros2_control controllers_yaml="$(arg controllers_yaml)"/>
+  </xacro:if>
 
 </robot>
