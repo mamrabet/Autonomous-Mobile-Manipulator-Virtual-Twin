@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "pid",
+    srcs = ["pid.cpp"],
+    hdrs = ["pid.hpp"],
+)
+
+cc_test(
+    name = "pid_test",
+    size = "small",
+    srcs = ["pid_test.cpp"],
+    deps = [
+        ":pid",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# TODO (Part 2A — Pure Pursuit):
+#   - cc_library "pure_pursuit": srcs = ["pure_pursuit.cpp"], hdrs = ["pure_pursuit.hpp"],
+#                                deps = ["//core/math:pose2d", "//core/math:transform2d"]
+#   - cc_library "control":      umbrella library depending on [":pid", ":pure_pursuit"]
+#   - cc_test "pure_pursuit_test": size = "small", srcs = ["pure_pursuit_test.cpp"],
+#                                  deps = [":pure_pursuit", "//core/math:angles",
+#                                          "//core/math:pose2d", "@googletest//:gtest_main"]
