@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "ekf_2d",
+    srcs = ["ekf_2d.cpp"],
+    hdrs = ["ekf_2d.hpp"],
+    deps = [
+        "//core/math:angles",
+        "//core/math:pose2d",
+        "@eigen",
+    ],
+)
+
+cc_library(
+    name = "estimation",
+    deps = [":ekf_2d"],
+)
+
+cc_test(
+    name = "ekf_2d_test",
+    size = "small",
+    srcs = ["ekf_2d_test.cpp"],
+    deps = [
+        ":ekf_2d",
+        "//core/math:angles",
+        "@googletest//:gtest_main",
+    ],
+)

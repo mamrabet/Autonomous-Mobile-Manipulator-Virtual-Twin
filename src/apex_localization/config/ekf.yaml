@@ -1,0 +1,43 @@
+# robot_localization EKF configuration for apex_moma (REP-105 odom -> base_footprint).
+# Fuses wheel odometry velocities (vx, vy, vyaw) with IMU orientation yaw & yaw rate (yaw, vyaw).
+ekf_filter_node:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 50.0
+    sensor_timeout: 0.1
+    two_d_mode: true
+    publish_tf: true
+    publish_acceleration: false
+
+    # REP-105 frame convention: EKF owns the smooth, continuous odom -> base_footprint edge.
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Sensor 0: Wheel odometry from ros2_control diff_drive_controller.
+    # 15-element state vector order:
+    #   [x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az]
+    # Fuse only velocities (vx, vy, vyaw) so wheel position slip does not fight the IMU yaw!
+    odom0: /diff_drive_controller/odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+    odom0_queue_size: 10
+    odom0_differential: false
+    odom0_relative: false
+
+    # Sensor 1: 100 Hz simulated IMU from Gazebo Harmonic.
+    # Fuse absolute yaw + gyro yaw rate (vyaw) for crisp, slip-immune heading!
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, true,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_queue_size: 10
+    imu0_differential: false
+    imu0_relative: true
+    imu0_remove_gravitational_acceleration: true

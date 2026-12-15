@@ -21,12 +21,14 @@ def generate_launch_description() -> LaunchDescription:
     """Build the full Gazebo Harmonic + ros2_control simulation launch description."""
     description_share = get_package_share_directory("apex_description")
     control_share = get_package_share_directory("apex_control")
+    localization_share = get_package_share_directory("apex_localization")
     simulation_share = get_package_share_directory("apex_simulation")
     ros_gz_sim_share = get_package_share_directory("ros_gz_sim")
 
     # Resolve all package-relative asset paths (no hardcoded machine paths).
     xacro_file = os.path.join(description_share, "urdf", "apex_moma.urdf.xacro")
     controllers_yaml = os.path.join(control_share, "config", "controllers.yaml")
+    ekf_yaml = os.path.join(localization_share, "config", "ekf.yaml")
     world_file = os.path.join(simulation_share, "worlds", "factory.sdf")
     bridge_config = os.path.join(simulation_share, "config", "gz_bridge.yaml")
     rviz_config = os.path.join(simulation_share, "rviz", "sim.rviz")
@@ -152,7 +154,16 @@ def generate_launch_description() -> LaunchDescription:
         )
     )
 
-    # 6. Optional RViz2 visualization synced to Gazebo's /clock (shows robot, TF, and live /scan).
+    # 6. robot_localization EKF: fuses wheel odometry + IMU to publish odom -> base_footprint TF.
+    ekf_node = Node(
+        package="robot_localization",
+        executable="ekf_node",
+        name="ekf_filter_node",
+        output="screen",
+        parameters=[ekf_yaml, {"use_sim_time": True}],
+    )
+
+    # 7. Optional RViz2 visualization synced to Gazebo's /clock (shows robot, TF, /scan, /map).
     rviz2 = Node(
         package="rviz2",
         executable="rviz2",
@@ -183,6 +194,7 @@ def generate_launch_description() -> LaunchDescription:
             gz_sim_headless,
             robot_state_publisher,
             gz_bridge,
+            ekf_node,
             spawn_robot,
             load_joint_state_broadcaster,
             load_diff_drive_controller,

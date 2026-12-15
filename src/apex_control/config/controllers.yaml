@@ -14,7 +14,8 @@ diff_drive_controller:
     wheel_radius: 0.10
     odom_frame_id: odom
     base_frame_id: base_footprint
-    enable_odom_tf: true
+    # Hand odom -> base_footprint TF exclusively to robot_localization's EKF!
+    enable_odom_tf: false
     publish_rate: 50.0
     cmd_vel_timeout: 0.5
     pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
