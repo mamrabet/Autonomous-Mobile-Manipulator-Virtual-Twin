@@ -1,0 +1,1 @@
+# Pure Python Streamlit/Plotly benchmark dashboard (built & run via Bazel + venv, not colcon).
