@@ -57,3 +57,11 @@ target_include_directories(apex_perception_core PUBLIC "${CMAKE_CURRENT_SOURCE_D
 target_link_libraries(apex_perception_core PUBLIC apex_math)
 target_compile_features(apex_perception_core PUBLIC cxx_std_20)
 target_compile_options(apex_perception_core PRIVATE -Wall -Wextra -Wpedantic)
+
+add_library(apex_autonomy_core STATIC
+  autonomy/docking_planner.cpp
+)
+target_include_directories(apex_autonomy_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_link_libraries(apex_autonomy_core PUBLIC apex_math)
+target_compile_features(apex_autonomy_core PUBLIC cxx_std_20)
+target_compile_options(apex_autonomy_core PRIVATE -Wall -Wextra -Wpedantic)

@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "docking_planner",
+    srcs = ["docking_planner.cpp"],
+    hdrs = ["docking_planner.hpp"],
+    deps = [
+        "//core/math:angles",
+        "//core/math:pose2d",
+        "//core/math:vec3d",
+    ],
+)
+
+cc_library(
+    name = "autonomy",
+    deps = [":docking_planner"],
+)
+
+cc_test(
+    name = "autonomy_test",
+    size = "small",
+    srcs = ["autonomy_test.cpp"],
+    deps = [
+        ":docking_planner",
+        "//core/math:transform2d",
+        "@googletest//:gtest_main",
+    ],
+)
