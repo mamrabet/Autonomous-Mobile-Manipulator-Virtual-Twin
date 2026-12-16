@@ -30,11 +30,19 @@ cc_library(
 )
 
 cc_library(
+    name = "rrt_star",
+    srcs = ["rrt_star.cpp"],
+    hdrs = ["rrt_star.hpp"],
+    deps = ["@eigen"],
+)
+
+cc_library(
     name = "planning",
     deps = [
         ":a_star",
         ":dwa",
         ":occupancy_grid",
+        ":rrt_star",
     ],
 )
 
@@ -58,6 +66,19 @@ cc_test(
         ":dwa",
         "//core/math:angles",
         "//core/math:pose2d",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "rrt_star_test",
+    size = "small",
+    srcs = ["rrt_star_test.cpp"],
+    deps = [
+        ":rrt_star",
+        "//core/kinematics:kinematic_chain",
+        "//core/math:vec3d",
+        "@eigen",
         "@googletest//:gtest_main",
     ],
 )

@@ -7,6 +7,8 @@ project(apex_core LANGUAGES CXX)
 # on aarch64/x86_64 Linux.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+find_package(Eigen3 REQUIRED)
+
 add_library(apex_math STATIC
   math/angles.cpp
   math/quaternion.cpp
@@ -30,8 +32,19 @@ add_library(apex_planning_core STATIC
   planning/occupancy_grid.cpp
   planning/a_star.cpp
   planning/dwa.cpp
+  planning/rrt_star.cpp
 )
 target_include_directories(apex_planning_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(apex_planning_core PUBLIC apex_math)
+target_link_libraries(apex_planning_core PUBLIC apex_math Eigen3::Eigen)
 target_compile_features(apex_planning_core PUBLIC cxx_std_20)
 target_compile_options(apex_planning_core PRIVATE -Wall -Wextra -Wpedantic)
+
+add_library(apex_kinematics_core STATIC
+  kinematics/kinematic_chain.cpp
+  kinematics/ik_solver.cpp
+  kinematics/trajectory.cpp
+)
+target_include_directories(apex_kinematics_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_link_libraries(apex_kinematics_core PUBLIC apex_math Eigen3::Eigen)
+target_compile_features(apex_kinematics_core PUBLIC cxx_std_20)
+target_compile_options(apex_kinematics_core PRIVATE -Wall -Wextra -Wpedantic)
