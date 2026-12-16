@@ -1,0 +1,57 @@
+<root BTCPP_format="4" main_tree_to_execute="KittingMission">
+  <BehaviorTree ID="KittingMission">
+    <!-- Top-level ReactiveFallback prioritizes battery safety over nominal kitting -->
+    <ReactiveFallback name="SafetyAndMissionRoot">
+
+      <!-- Priority 1: Low-Battery Emergency Recovery -> Stow, Dock at Charger, Recharge -->
+      <Sequence name="LowBatteryRecovery">
+        <IsBatteryLow threshold="20.0"/>
+        <StowArm keep_gripper="true"/>
+        <NavigateToPose x="0.0" y="0.0" yaw="0.0" label="ChargingDock" allow_low_battery="true"/>
+        <RechargeBattery target_soc="95.0"/>
+      </Sequence>
+
+      <!-- Priority 2: End-to-End Autonomous Mobile Manipulation Kitting Mission -->
+      <Sequence name="NominalKittingMission">
+        <!-- Never run nominal kitting while battery is low -->
+        <Inverter>
+          <IsBatteryLow threshold="20.0"/>
+        </Inverter>
+        <!-- 1. Tuck arm safely over chassis before transit -->
+        <StowArm keep_gripper="false"/>
+
+        <!-- 2. Compute optimal coordinated base dock pose for workstation_east & drive via Nav2 -->
+        <ComputeDockPose target_x="5.30" target_y="0.10" approach_yaw="0.0"
+                         dock_x="{pick_dock_x}" dock_y="{pick_dock_y}" dock_yaw="{pick_dock_yaw}"/>
+        <RetryUntilSuccessful num_attempts="2">
+          <NavigateToPose x="{pick_dock_x}" y="{pick_dock_y}" yaw="{pick_dock_yaw}"
+                          label="WorkstationEast" allow_low_battery="false"/>
+        </RetryUntilSuccessful>
+
+        <!-- 3. Vision-guided top-down grasp with automatic retry on dropped-part or sensor dropout -->
+        <RetryUntilSuccessful num_attempts="3">
+          <Sequence name="DetectAndGraspWithVerify">
+            <DetectWorkpiece timeout_sec="12.0" obj_x="{obj_x}" obj_y="{obj_y}" obj_z="{obj_z}"/>
+            <ExecuteVisionGrasp obj_x="{obj_x}" obj_y="{obj_y}" obj_z="{obj_z}"/>
+            <VerifyGraspHeld/>
+          </Sequence>
+        </RetryUntilSuccessful>
+
+        <!-- 4. Tuck arm while holding workpiece & navigate to workstation_west drop station -->
+        <StowArm keep_gripper="true"/>
+        <ComputeDockPose target_x="-4.12" target_y="2.20" approach_yaw="3.14159"
+                         dock_x="{place_dock_x}" dock_y="{place_dock_y}" dock_yaw="{place_dock_yaw}"/>
+        <RetryUntilSuccessful num_attempts="2">
+          <NavigateToPose x="{place_dock_x}" y="{place_dock_y}" yaw="{place_dock_yaw}"
+                          label="WorkstationWest" allow_low_battery="false"/>
+        </RetryUntilSuccessful>
+
+        <!-- 5. Place workpiece on workstation_west, stow arm, and return to Home Dock -->
+        <PlaceWorkpiece/>
+        <StowArm keep_gripper="false"/>
+        <NavigateToPose x="0.0" y="0.0" yaw="0.0" label="HomeDock" allow_low_battery="false"/>
+      </Sequence>
+
+    </ReactiveFallback>
+  </BehaviorTree>
+</root>

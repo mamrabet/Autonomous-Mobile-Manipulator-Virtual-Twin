@@ -1,0 +1,28 @@
+<root BTCPP_format="4" main_tree_to_execute="StationFaultDemo">
+  <BehaviorTree ID="StationFaultDemo">
+    <!-- Fast tabletop & fault-recovery BT (runs directly at workstation_east without Nav2) -->
+    <ReactiveFallback name="StationSafetyRoot">
+
+      <!-- Priority 1: Low-Battery Guard -> Stow & Recharge in place -->
+      <Sequence name="LowBatteryRecovery">
+        <IsBatteryLow threshold="20.0"/>
+        <StowArm keep_gripper="true"/>
+        <RechargeBattery target_soc="95.0"/>
+      </Sequence>
+
+      <!-- Priority 2: Detect -> Top-Down Grasp -> Verify Grasp Held -> Place -> Stow -->
+      <Sequence name="StationPickAndPlace">
+        <RetryUntilSuccessful num_attempts="3">
+          <Sequence name="DetectGraspVerify">
+            <DetectWorkpiece timeout_sec="12.0" obj_x="{obj_x}" obj_y="{obj_y}" obj_z="{obj_z}"/>
+            <ExecuteVisionGrasp obj_x="{obj_x}" obj_y="{obj_y}" obj_z="{obj_z}"/>
+            <VerifyGraspHeld/>
+          </Sequence>
+        </RetryUntilSuccessful>
+        <PlaceWorkpiece/>
+        <StowArm keep_gripper="false"/>
+      </Sequence>
+
+    </ReactiveFallback>
+  </BehaviorTree>
+</root>
