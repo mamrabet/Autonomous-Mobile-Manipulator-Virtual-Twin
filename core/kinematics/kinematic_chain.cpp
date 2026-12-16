@@ -12,6 +12,7 @@ namespace apex::kinematics {
 
 KinematicChain::KinematicChain(std::vector<JointSpec> joints, const math::Transform3D& tcp_offset)
     : joints_(std::move(joints)), tcp_offset_(tcp_offset) {
+  // Normalize joint axes (defaulting degenerate axes to +Z) and ensure lower <= upper limits.
   for (JointSpec& joint : joints_) {
     if (joint.axis.norm() <= 1e-12) {
       joint.axis = math::Vec3D{0.0, 0.0, 1.0};
@@ -45,6 +46,7 @@ std::vector<math::Transform3D> KinematicChain::link_transforms(const Eigen::Vect
   std::vector<math::Transform3D> transforms;
   transforms.reserve(joints_.size() + 1);
 
+  // Chain elementary URDF transforms: T_0^{i+1} = T_0^i * T_fixed_i * T_joint_i(q_i).
   math::Transform3D current = math::Transform3D::identity();
   for (std::size_t i = 0; i < joints_.size(); ++i) {
     const JointSpec& joint = joints_[i];
@@ -77,6 +79,9 @@ Eigen::Matrix<double, 6, Eigen::Dynamic> KinematicChain::compute_jacobian(
   Eigen::Matrix<double, 6, Eigen::Dynamic> J =
       Eigen::Matrix<double, 6, Eigen::Dynamic>::Zero(6, static_cast<Eigen::Index>(joints_.size()));
 
+  // Build the 6 x n base-frame Geometric Jacobian [v; omega] = J(q) * q_dot directly from
+  // intermediate FK frames: because T_joint rotates/slides about axis a_i, transforms[i]
+  // preserves both joint origin p_i and world-frame axis z_i = R_0^i * a_i.
   for (std::size_t i = 0; i < joints_.size(); ++i) {
     const math::Vec3D p_i = transforms[i].translation();
     const math::Vec3D z_i = transforms[i].rotation().rotate(joints_[i].axis);

@@ -10,6 +10,8 @@ def generate_launch_description() -> LaunchDescription:
     """Launch object_detector_node backed by //core/perception."""
     use_sim_time = LaunchConfiguration("use_sim_time")
 
+    # Live 5 Hz RGB-D tabletop detector: unprojects /camera/depth_image into arm_base_link,
+    # strips the horizontal table via RANSAC, and clusters isolated workpieces above the surface.
     detector_node = Node(
         package="apex_perception",
         executable="object_detector_node",

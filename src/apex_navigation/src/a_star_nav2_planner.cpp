@@ -31,6 +31,7 @@ void AStarNav2Planner::configure(const rclcpp_lifecycle::LifecycleNode::WeakPtr&
   clock_ = node->get_clock();
   logger_ = node->get_logger();
 
+  // Nav2 prefixes each planner plugin's parameters with "<plugin_name>." from nav2_params.yaml.
   nav2_util::declare_parameter_if_not_declared(node, name_ + ".allow_diagonal",
                                                rclcpp::ParameterValue(true));
   nav2_util::declare_parameter_if_not_declared(node, name_ + ".prevent_corner_cutting",
@@ -145,6 +146,7 @@ nav_msgs::msg::Path AStarNav2Planner::createPlan(const geometry_msgs::msg::PoseS
     pose.pose.position.y = (*waypoints)[i].y;
     pose.pose.position.z = 0.0;
 
+    // Orient intermediate poses along the path tangent; preserve exact requested goal yaw at end.
     if (i + 1 < waypoints->size()) {
       const double dx = (*waypoints)[i + 1].x - (*waypoints)[i].x;
       const double dy = (*waypoints)[i + 1].y - (*waypoints)[i].y;

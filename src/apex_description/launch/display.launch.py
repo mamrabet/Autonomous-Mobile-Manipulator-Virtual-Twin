@@ -17,8 +17,10 @@ def generate_launch_description() -> LaunchDescription:
     xacro_file = os.path.join(pkg_share, "urdf", "apex_moma.urdf.xacro")
     rviz_config = os.path.join(pkg_share, "rviz", "view_robot.rviz")
 
+    # Expand Xacro with use_sim:=false (default) so URDF inspection works without Gazebo.
     robot_description = ParameterValue(Command(["xacro ", xacro_file]), value_type=str)
 
+    # Load saved RViz2 layout when available, falling back to a blank RViz2 window.
     rviz_args = ["-d", rviz_config] if os.path.exists(rviz_config) else []
 
     return LaunchDescription(
@@ -28,12 +30,14 @@ def generate_launch_description() -> LaunchDescription:
                 default_value="true",
                 description="Launch joint_state_publisher_gui sliders for manual joint testing.",
             ),
+            # Publishes /robot_description and computes static/dynamic TF frames from /joint_states.
             Node(
                 package="robot_state_publisher",
                 executable="robot_state_publisher",
                 name="robot_state_publisher",
                 parameters=[{"robot_description": robot_description}],
             ),
+            # Interactive sliders for manually sweeping every wheel, arm, and gripper joint.
             Node(
                 package="joint_state_publisher_gui",
                 executable="joint_state_publisher_gui",

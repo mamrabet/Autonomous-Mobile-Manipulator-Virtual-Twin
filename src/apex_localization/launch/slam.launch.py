@@ -26,6 +26,8 @@ def generate_launch_description() -> LaunchDescription:
                 default_value="true",
                 description="Use Gazebo /clock simulation time.",
             ),
+            # Delegate to slam_toolbox's official launch file so Jazzy's LifecycleNode
+            # transitions (Unconfigured -> Inactive -> Active) are managed automatically.
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(slam_launch),
                 launch_arguments={

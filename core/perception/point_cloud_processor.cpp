@@ -36,6 +36,7 @@ std::vector<math::Vec3D> crop_box(const std::vector<math::Vec3D>& points,
                                   const BoundingBox3D& box) {
   std::vector<math::Vec3D> out;
   out.reserve(points.size());
+  // Discard non-finite points and anything outside the axis-aligned ROI box.
   for (const math::Vec3D& p : points) {
     if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) {
       continue;
@@ -62,6 +63,7 @@ std::vector<math::Vec3D> voxel_downsample(const std::vector<math::Vec3D>& points
   std::unordered_map<VoxelKey, Accumulator, VoxelKeyHash> grid;
   grid.reserve(points.size() / 2 + 1);
 
+  // Bucket points into cubic voxels using std::floor so negative coordinates map consistently.
   for (const math::Vec3D& p : points) {
     if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) {
       continue;
@@ -76,6 +78,7 @@ std::vector<math::Vec3D> voxel_downsample(const std::vector<math::Vec3D>& points
     ++acc.count;
   }
 
+  // Replace each occupied voxel with the centroid of its contained points.
   std::vector<math::Vec3D> downsampled;
   downsampled.reserve(grid.size());
   for (const auto& [key, acc] : grid) {
@@ -114,18 +117,21 @@ std::optional<PlaneModel> fit_plane_ransac(const std::vector<math::Vec3D>& point
     const math::Vec3D& p2 = points[i2];
     const math::Vec3D& p3 = points[i3];
 
+    // Fit plane through 3 random points: n = (p2 - p1) x (p3 - p1) normalized.
     const math::Vec3D cross = (p2 - p1).cross(p3 - p1);
     const double area2 = cross.norm();
     if (area2 <= 1e-9) {
       continue;  // Collinear triplet; skip degenerate plane hypothesis.
     }
 
+    // Orient normal upward (+Z hemisphere) so signed height n.p + d > 0 always means "above table".
     math::Vec3D normal = cross * (1.0 / area2);
     if (normal.z < 0.0) {
       normal = -normal;
     }
     const double d = -normal.dot(p1);
 
+    // Score hypothesis by counting inliers within perpendicular distance `thresh`.
     std::size_t inlier_count = 0;
     for (const math::Vec3D& p : points) {
       if (std::abs(normal.dot(p) + d) <= thresh) {
@@ -145,6 +151,7 @@ std::optional<PlaneModel> fit_plane_ransac(const std::vector<math::Vec3D>& point
     return std::nullopt;
   }
 
+  // Collect final inlier index list for the winning dominant plane model.
   PlaneModel model;
   model.normal = best_normal;
   model.d = best_d;
@@ -209,6 +216,7 @@ std::vector<ObjectCluster> extract_clusters(const std::vector<math::Vec3D>& poin
       continue;
     }
 
+    // Flood-fill (BFS) connected component within Euclidean radius `tol`.
     std::queue<std::size_t> q;
     q.push(i);
     visited[i] = 1;
@@ -248,6 +256,7 @@ std::vector<ObjectCluster> extract_clusters(const std::vector<math::Vec3D>& poin
       continue;
     }
 
+    // Compute cluster centroid and tight axis-aligned bounding box.
     math::Vec3D sum{0.0, 0.0, 0.0};
     math::Vec3D bmin = cluster_pts.front();
     math::Vec3D bmax = cluster_pts.front();
@@ -268,6 +277,7 @@ std::vector<ObjectCluster> extract_clusters(const std::vector<math::Vec3D>& poin
     clusters.push_back(std::move(cluster));
   }
 
+  // Return largest object clusters first so primary tabletop workpieces appear at index 0.
   std::sort(clusters.begin(), clusters.end(), [](const ObjectCluster& a, const ObjectCluster& b) {
     return a.points.size() > b.points.size();
   });

@@ -51,8 +51,8 @@ std::vector<math::Point2D> build_factory_loop_path() {
   constexpr int kArcSteps = 24;
   for (int i = 1; i <= kArcSteps; ++i) {
     const double angle = -kPi / 2.0 + kPi * (static_cast<double>(i) / kArcSteps);
-    path.push_back(math::Point2D{kEastX + kRadius * std::cos(angle),
-                                 kRadius + kRadius * std::sin(angle)});
+    path.push_back(
+        math::Point2D{kEastX + kRadius * std::cos(angle), kRadius + kRadius * std::sin(angle)});
   }
 
   // Leg 2: West along y = 1.30 from x = 3.4 to x = -1.5.
@@ -63,8 +63,8 @@ std::vector<math::Point2D> build_factory_loop_path() {
   // Turn 2: 180 deg CCW semicircle centered at (-1.5, 0.65) from +pi/2 to 3*pi/2.
   for (int i = 1; i <= kArcSteps; ++i) {
     const double angle = kPi / 2.0 + kPi * (static_cast<double>(i) / kArcSteps);
-    path.push_back(math::Point2D{kWestX + kRadius * std::cos(angle),
-                                 kRadius + kRadius * std::sin(angle)});
+    path.push_back(
+        math::Point2D{kWestX + kRadius * std::cos(angle), kRadius + kRadius * std::sin(angle)});
   }
 
   // Leg 3: East along y = 0.0 from x = -1.5 back to x = 0.0.
@@ -94,8 +94,8 @@ class PurePursuitNode : public rclcpp::Node {
 
     publish_planned_path();
 
-    control_timer_ = this->create_wall_timer(std::chrono::milliseconds(50),
-                                             [this]() { control_step(); });
+    control_timer_ =
+        this->create_wall_timer(std::chrono::milliseconds(50), [this]() { control_step(); });
 
     RCLCPP_INFO(this->get_logger(),
                 "PurePursuitNode started (%zu waypoints, lookahead=%.2f m, speed=%.2f m/s).",
@@ -151,8 +151,7 @@ class PurePursuitNode : public rclcpp::Node {
       departed_origin_ = true;
     }
 
-    const std::vector<math::Point2D>& active_path =
-        departed_origin_ ? path_ : first_leg_preview();
+    const std::vector<math::Point2D>& active_path = departed_origin_ ? path_ : first_leg_preview();
     const VelocityCommand cmd = controller_.compute(current_pose_, active_path);
 
     geometry_msgs::msg::TwistStamped twist_msg;
@@ -163,9 +162,8 @@ class PurePursuitNode : public rclcpp::Node {
     cmd_pub_->publish(twist_msg);
 
     if (departed_origin_ && cmd.goal_reached && !goal_logged_) {
-      RCLCPP_INFO(this->get_logger(),
-                  "Factory loop complete! Reached goal at (%.2f, %.2f).", current_pose_.x,
-                  current_pose_.y);
+      RCLCPP_INFO(this->get_logger(), "Factory loop complete! Reached goal at (%.2f, %.2f).",
+                  current_pose_.x, current_pose_.y);
       goal_logged_ = true;
     }
   }

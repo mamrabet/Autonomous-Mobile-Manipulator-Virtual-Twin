@@ -138,6 +138,8 @@ def main() -> None:
 
         with col_radar:
             st.subheader("Subsystem Capability Radar (Normalized 0–100)")
+            # Map lower-is-better metrics (RMSE, latency, perception error) onto a 0–100 score
+            # where meeting 1x the SLA yields 50 and approaching 0 error yields 100.
             ekf_score = max(0.0, min(100.0, (1.0 - mean_ekf_rmse / (2 * sla_ekf_rmse)) * 100.0))
             astar_score = max(0.0, min(100.0, (1.0 - astar_median_ms / (2 * sla_astar_ms)) * 100.0))
             perc_score = max(0.0, min(100.0, (1.0 - perc_err_mm / (2 * sla_perc_mm)) * 100.0))
@@ -187,6 +189,7 @@ def main() -> None:
 
         with col_lat:
             st.subheader("Algorithm Compute Latency Comparison (Log Scale, µs)")
+            # Compare measured C++20 medians against typical real-time loop period budgets.
             lat_rows = [
                 {
                     "Algorithm": "EKF2D Predict+Update",
@@ -373,6 +376,7 @@ def main() -> None:
         c_ik, c_rrt = st.columns(2)
 
         with c_ik:
+            # Aggregate convergence rate and mean iterations across each DLS damping factor lambda.
             ik_summary = df_ik.groupby("lambda", as_index=False).agg(
                 conv_rate=("converged", lambda s: s.mean() * 100.0),
                 mean_iters=("iterations", "mean"),

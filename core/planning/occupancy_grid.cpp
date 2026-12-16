@@ -41,6 +41,7 @@ bool OccupancyGrid2D::is_occupied(int gx, int gy, std::uint8_t threshold) const 
 }
 
 std::optional<GridCell> OccupancyGrid2D::world_to_grid(const math::Point2D& pt) const noexcept {
+  // Use std::floor (not integer truncation) so negative offsets map to -1 and fail in_bounds().
   const int gx = static_cast<int>(std::floor((pt.x - origin_.x) / resolution_));
   const int gy = static_cast<int>(std::floor((pt.y - origin_.y) / resolution_));
   if (!in_bounds(gx, gy)) {
@@ -50,6 +51,7 @@ std::optional<GridCell> OccupancyGrid2D::world_to_grid(const math::Point2D& pt) 
 }
 
 math::Point2D OccupancyGrid2D::grid_to_world(const GridCell& cell) const noexcept {
+  // Offset by +0.5 cells to return the metric center of cell (gx, gy).
   return math::Point2D{
       origin_.x + (static_cast<double>(cell.x) + 0.5) * resolution_,
       origin_.y + (static_cast<double>(cell.y) + 0.5) * resolution_,
@@ -87,8 +89,10 @@ OccupancyGrid2D OccupancyGrid2D::inflated(double inscribed_radius, double inflat
 
       std::uint8_t cost = kFreeCost;
       if (dist <= safe_inscribed) {
+        // Inside robot inscribed radius: C-space lethal collision zone.
         cost = kInscribedCost;
       } else {
+        // Nav2-style exponential cost decay pushes A* toward aisle centerlines.
         const double factor = std::exp(-safe_decay * (dist - safe_inscribed));
         const double raw = std::floor(factor * static_cast<double>(kInscribedCost - 1));
         cost = static_cast<std::uint8_t>(

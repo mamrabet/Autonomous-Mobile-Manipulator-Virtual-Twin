@@ -24,6 +24,7 @@ QuinticTrajectory::QuinticTrajectory(const Eigen::VectorXd& q0, const Eigen::Vec
         "QuinticTrajectory: all boundary vectors must have identical size.");
   }
 
+  // Precompute powers of T for the O(1) closed-form quintic boundary solver.
   const double T = duration;
   const double T2 = T * T;
   const double T3 = T2 * T;
@@ -31,6 +32,7 @@ QuinticTrajectory::QuinticTrajectory(const Eigen::VectorXd& q0, const Eigen::Vec
   const double T5 = T4 * T;
 
   coeffs_.resize(static_cast<std::size_t>(n));
+  // Solve independent 5th-order polynomial coefficients [c0..c5] for each joint.
   for (Eigen::Index i = 0; i < n; ++i) {
     const double c0 = q0(i);
     const double c1 = v0(i);
@@ -57,6 +59,7 @@ QuinticTrajectory::QuinticTrajectory(const Eigen::VectorXd& q0, const Eigen::Vec
                         duration) {}
 
 TrajectoryPoint QuinticTrajectory::sample(double t) const {
+  // Clamp query time cleanly into [0, T] so boundary queries never extrapolate wildly.
   const double tc = std::clamp(t, 0.0, duration_);
   const double t2 = tc * tc;
   const double t3 = t2 * tc;
@@ -70,6 +73,7 @@ TrajectoryPoint QuinticTrajectory::sample(double t) const {
   pt.velocity = Eigen::VectorXd(n);
   pt.acceleration = Eigen::VectorXd(n);
 
+  // Evaluate q(t), dq/dt, and d^2q/dt^2 analytically per joint.
   for (Eigen::Index i = 0; i < n; ++i) {
     const auto& c = coeffs_[static_cast<std::size_t>(i)];
     pt.position(i) = c[0] + c[1] * tc + c[2] * t2 + c[3] * t3 + c[4] * t4 + c[5] * t5;
@@ -88,6 +92,7 @@ std::vector<TrajectoryPoint> QuinticTrajectory::sample_uniform(double dt) const 
   std::vector<TrajectoryPoint> points;
   points.reserve(static_cast<std::size_t>(steps) + 1);
 
+  // Always append the exact terminal sample at t = duration_ regardless of dt divisibility.
   for (int k = 0; k < steps; ++k) {
     points.push_back(sample(static_cast<double>(k) * dt));
   }

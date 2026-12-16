@@ -18,6 +18,7 @@ struct TreeNode {
   std::vector<int> children{};
 };
 
+// Iterative DFS cost propagation when RRT* rewires a node to a lower-cost parent.
 void propagate_cost_delta(std::vector<TreeNode>& tree, int root_idx, double delta) {
   std::vector<int> stack{root_idx};
   while (!stack.empty()) {
@@ -53,6 +54,7 @@ bool RrtStarPlanner::is_segment_valid(const Eigen::VectorXd& a, const Eigen::Vec
   if (!is_valid) {
     return false;
   }
+  // Discretize edge [a, b] at resolution <= collision_check_step so thin obstacles aren't jumped.
   const double dist = (b - a).norm();
   const int steps = std::max(1, static_cast<int>(std::ceil(dist / config_.collision_check_step)));
   for (int k = 0; k <= steps; ++k) {

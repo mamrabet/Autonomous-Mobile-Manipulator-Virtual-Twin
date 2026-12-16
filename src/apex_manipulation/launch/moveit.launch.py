@@ -42,6 +42,8 @@ def generate_launch_description() -> LaunchDescription:
         .to_moveit_configs()
     )
 
+    # Central MoveIt 2 server hosting OMPL planners, KDL IK, and the 3D collision Planning Scene.
+    # Relaxed execution margins accommodate software-OpenGL RTF jitter on ARM64 VMs.
     move_group_node = Node(
         package="moveit_ros_move_group",
         executable="move_group",
@@ -57,6 +59,7 @@ def generate_launch_description() -> LaunchDescription:
         ],
     )
 
+    # RViz2 configured with MoveIt's interactive 3D MotionPlanning goal marker on tcp_link.
     rviz_node = Node(
         package="rviz2",
         executable="rviz2",

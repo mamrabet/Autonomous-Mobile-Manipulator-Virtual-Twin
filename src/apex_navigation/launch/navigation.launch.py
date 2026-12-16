@@ -43,7 +43,9 @@ def generate_launch_description() -> LaunchDescription:
 
     nav2_group = GroupAction(
         actions=[
+            # Propagate use_sim_time to every Nav2 server inside this launch group.
             SetParameter("use_sim_time", use_sim_time),
+            # Local trajectory controller (20 Hz Regulated Pure Pursuit) -> cmd_vel_nav.
             Node(
                 package="nav2_controller",
                 executable="controller_server",
@@ -52,6 +54,7 @@ def generate_launch_description() -> LaunchDescription:
                 parameters=[params_file],
                 remappings=[("cmd_vel", "cmd_vel_nav")],
             ),
+            # Global path planner hosting our custom C++20 AStarNav2Planner pluginlib plugin.
             Node(
                 package="nav2_planner",
                 executable="planner_server",
@@ -59,6 +62,7 @@ def generate_launch_description() -> LaunchDescription:
                 output="screen",
                 parameters=[params_file],
             ),
+            # Recovery behaviors (Spin, BackUp, Wait) triggered by bt_navigator if blocked.
             Node(
                 package="nav2_behaviors",
                 executable="behavior_server",
@@ -67,6 +71,7 @@ def generate_launch_description() -> LaunchDescription:
                 parameters=[params_file],
                 remappings=[("cmd_vel", "cmd_vel_nav")],
             ),
+            # Behavior Tree mission coordinator listening for /goal_pose & /navigate_to_pose.
             Node(
                 package="nav2_bt_navigator",
                 executable="bt_navigator",
@@ -74,6 +79,7 @@ def generate_launch_description() -> LaunchDescription:
                 output="screen",
                 parameters=[params_file],
             ),
+            # Smooths TwistStamped velocities and routes directly to diff_drive_controller.
             Node(
                 package="nav2_velocity_smoother",
                 executable="velocity_smoother",
@@ -85,6 +91,7 @@ def generate_launch_description() -> LaunchDescription:
                     ("cmd_vel_smoothed", "/diff_drive_controller/cmd_vel"),
                 ],
             ),
+            # Transitions all 5 Nav2 servers cleanly through configure -> activate in order.
             Node(
                 package="nav2_lifecycle_manager",
                 executable="lifecycle_manager",

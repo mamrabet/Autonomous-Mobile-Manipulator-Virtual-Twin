@@ -368,6 +368,7 @@ using ContextPtr = std::shared_ptr<RobotMissionContext>;
 
 // -------------------- BehaviorTree.CPP v4 Leaf Nodes --------------------
 
+/// @brief Condition leaf: returns SUCCESS when BatteryMonitor hysteresis is in recharge mode.
 class IsBatteryLow : public BT::ConditionNode {
  public:
   IsBatteryLow(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -390,6 +391,7 @@ class IsBatteryLow : public BT::ConditionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: simulates charging dwell at dock and calls /fault_injector/recharge.
 class RechargeBattery : public BT::SyncActionNode {
  public:
   RechargeBattery(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -415,6 +417,7 @@ class RechargeBattery : public BT::SyncActionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: computes optimal SE(2) docking pose via apex::autonomy::compute_dock_pose.
 class ComputeDockPose : public BT::SyncActionNode {
  public:
   ComputeDockPose(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -450,6 +453,7 @@ class ComputeDockPose : public BT::SyncActionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: sends a map-frame goal to Nav2 /navigate_to_pose with battery preemption.
 class NavigateToPoseNode : public BT::SyncActionNode {
  public:
   NavigateToPoseNode(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -483,6 +487,7 @@ class NavigateToPoseNode : public BT::SyncActionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: folds the 6-DOF arm into a compact transit pose above the chassis.
 class StowArmNode : public BT::SyncActionNode {
  public:
   StowArmNode(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -511,6 +516,7 @@ class StowArmNode : public BT::SyncActionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: aims eye-in-hand camera at table and averages 3 live 3D object detections.
 class DetectWorkpieceNode : public BT::SyncActionNode {
  public:
   DetectWorkpieceNode(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -554,6 +560,7 @@ class DetectWorkpieceNode : public BT::SyncActionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: executes top-down vertical grasp via DLS IK + QuinticTrajectory splines.
 class ExecuteVisionGraspNode : public BT::SyncActionNode {
  public:
   ExecuteVisionGraspNode(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -594,6 +601,7 @@ class ExecuteVisionGraspNode : public BT::SyncActionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: checks live finger gap to detect dropped-part faults for BT retry.
 class VerifyGraspHeldNode : public BT::SyncActionNode {
  public:
   VerifyGraspHeldNode(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
@@ -621,6 +629,7 @@ class VerifyGraspHeldNode : public BT::SyncActionNode {
   ContextPtr ctx_;
 };
 
+/// @brief Action leaf: lowers workpiece onto destination workstation, opens jaws, and retreats.
 class PlaceWorkpieceNode : public BT::SyncActionNode {
  public:
   PlaceWorkpieceNode(const std::string& name, const BT::NodeConfig& cfg, ContextPtr ctx)
