@@ -1,0 +1,7 @@
+<library path="apex_a_star_nav2_planner">
+  <class name="apex_navigation::AStarNav2Planner"
+         type="apex_navigation::AStarNav2Planner"
+         base_class_type="nav2_core::GlobalPlanner">
+    <description>Custom C++20 Octile A* Nav2 global planner wrapping apex::planning::AStarPlanner.</description>
+  </class>
+</library>

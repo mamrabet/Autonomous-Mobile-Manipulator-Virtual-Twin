@@ -3,6 +3,10 @@
 cmake_minimum_required(VERSION 3.16)
 project(apex_core LANGUAGES CXX)
 
+# Required so static core libraries link cleanly into SHARED ROS 2 plugins (e.g., Nav2 pluginlib)
+# on aarch64/x86_64 Linux.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 add_library(apex_math STATIC
   math/angles.cpp
   math/quaternion.cpp
@@ -21,3 +25,13 @@ target_include_directories(apex_control_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}
 target_link_libraries(apex_control_core PUBLIC apex_math)
 target_compile_features(apex_control_core PUBLIC cxx_std_20)
 target_compile_options(apex_control_core PRIVATE -Wall -Wextra -Wpedantic)
+
+add_library(apex_planning_core STATIC
+  planning/occupancy_grid.cpp
+  planning/a_star.cpp
+  planning/dwa.cpp
+)
+target_include_directories(apex_planning_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_link_libraries(apex_planning_core PUBLIC apex_math)
+target_compile_features(apex_planning_core PUBLIC cxx_std_20)
+target_compile_options(apex_planning_core PRIVATE -Wall -Wextra -Wpedantic)
