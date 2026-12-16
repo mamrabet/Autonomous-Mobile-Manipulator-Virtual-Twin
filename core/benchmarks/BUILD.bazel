@@ -1,0 +1,42 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_binary(
+    name = "kpi_suite_runner",
+    srcs = ["kpi_suite_runner.cpp"],
+    deps = [
+        "//core/autonomy:docking_planner",
+        "//core/estimation:ekf_2d",
+        "//core/kinematics:ik_solver",
+        "//core/kinematics:kinematic_chain",
+        "//core/kinematics:trajectory",
+        "//core/math",
+        "//core/perception:pinhole_camera",
+        "//core/perception:point_cloud_processor",
+        "//core/planning:a_star",
+        "//core/planning:dwa",
+        "//core/planning:occupancy_grid",
+        "//core/planning:rrt_star",
+        "@eigen",
+    ],
+)
+
+cc_binary(
+    name = "microbenchmarks",
+    srcs = ["microbenchmarks.cpp"],
+    deps = [
+        "//core/estimation:ekf_2d",
+        "//core/kinematics:ik_solver",
+        "//core/kinematics:kinematic_chain",
+        "//core/kinematics:trajectory",
+        "//core/math",
+        "//core/perception:point_cloud_processor",
+        "//core/planning:a_star",
+        "//core/planning:dwa",
+        "//core/planning:occupancy_grid",
+        "//core/planning:rrt_star",
+        "@eigen",
+        "@google_benchmark//:benchmark_main",
+    ],
+)
