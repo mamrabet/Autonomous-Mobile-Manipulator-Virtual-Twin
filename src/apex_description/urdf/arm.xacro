@@ -1,0 +1,235 @@
+<?xml version="1.0"?>
+<!-- 6-DOF UR5e-class serial manipulator arm for apex_moma.
+     Joint origins, axes, and limits match core/kinematics/kinematic_chain.cpp::make_ur5e_chain() 1-to-1. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Materials for clean visual differentiation in RViz2 & Gazebo -->
+  <material name="arm_blue">
+    <color rgba="0.12 0.45 0.78 1.0" />
+  </material>
+  <material name="arm_light_grey">
+    <color rgba="0.78 0.80 0.84 1.0" />
+  </material>
+  <material name="arm_joint_dark">
+    <color rgba="0.18 0.20 0.24 1.0" />
+  </material>
+
+  <xacro:macro name="apex_arm" params="parent_link">
+
+    <!-- Fixed arm pedestal mounted flush on parent_link (arm_mount_link) -->
+    <joint name="arm_base_joint" type="fixed">
+      <parent link="${parent_link}" />
+      <child link="arm_base_link" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
+    </joint>
+
+    <link name="arm_base_link">
+      <visual>
+        <origin xyz="0 0 0.081" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.068" length="0.162" />
+        </geometry>
+        <material name="arm_joint_dark" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.081" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.065" length="0.150" />
+        </geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="1.5" length="0.162" radius="0.068">
+        <origin xyz="0 0 0.081" rpy="0 0 0" />
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Joint 1: shoulder_pan_joint (+Z, origin z = +0.162 m) -->
+    <joint name="shoulder_pan_joint" type="revolute">
+      <parent link="arm_base_link" />
+      <child link="shoulder_link" />
+      <origin xyz="0 0 0.162" rpy="0 0 0" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-pi}" upper="${pi}" effort="150.0" velocity="2.5" />
+      <dynamics damping="0.8" friction="0.1" />
+    </joint>
+
+    <link name="shoulder_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0" />
+        <geometry>
+          <cylinder radius="0.060" length="0.130" />
+        </geometry>
+        <material name="arm_blue" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0" />
+        <geometry>
+          <cylinder radius="0.056" length="0.115" />
+        </geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="1.2" length="0.130" radius="0.060">
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0" />
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Joint 2: shoulder_lift_joint (+Y, origin 0 0 0) -->
+    <joint name="shoulder_lift_joint" type="revolute">
+      <parent link="shoulder_link" />
+      <child link="upper_arm_link" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+      <limit lower="-2.4" upper="2.4" effort="150.0" velocity="2.5" />
+      <dynamics damping="0.8" friction="0.1" />
+    </joint>
+
+    <link name="upper_arm_link">
+      <visual>
+        <origin xyz="0 0 0.2125" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.044" length="0.425" />
+        </geometry>
+        <material name="arm_light_grey" />
+      </visual>
+      <visual>
+        <origin xyz="0 0 0.425" rpy="${pi / 2} 0 0" />
+        <geometry>
+          <cylinder radius="0.050" length="0.105" />
+        </geometry>
+        <material name="arm_blue" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.2125" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.042" length="0.340" />
+        </geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="1.6" length="0.425" radius="0.044">
+        <origin xyz="0 0 0.2125" rpy="0 0 0" />
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Joint 3: elbow_joint (+Y, origin z = +0.425 m) -->
+    <joint name="elbow_joint" type="revolute">
+      <parent link="upper_arm_link" />
+      <child link="forearm_link" />
+      <origin xyz="0 0 0.425" rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+      <limit lower="-2.8" upper="2.8" effort="120.0" velocity="2.8" />
+      <dynamics damping="0.6" friction="0.1" />
+    </joint>
+
+    <link name="forearm_link">
+      <visual>
+        <origin xyz="0 0 0.196" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.036" length="0.392" />
+        </geometry>
+        <material name="arm_light_grey" />
+      </visual>
+      <visual>
+        <origin xyz="0 0 0.392" rpy="${pi / 2} 0 0" />
+        <geometry>
+          <cylinder radius="0.042" length="0.090" />
+        </geometry>
+        <material name="arm_blue" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.196" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.035" length="0.310" />
+        </geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="1.0" length="0.392" radius="0.036">
+        <origin xyz="0 0 0.196" rpy="0 0 0" />
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Joint 4: wrist_1_joint (+Y, origin z = +0.392 m) -->
+    <joint name="wrist_1_joint" type="revolute">
+      <parent link="forearm_link" />
+      <child link="wrist_1_link" />
+      <origin xyz="0 0 0.392" rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+      <limit lower="${-pi}" upper="${pi}" effort="60.0" velocity="3.0" />
+      <dynamics damping="0.3" friction="0.05" />
+    </joint>
+
+    <link name="wrist_1_link">
+      <visual>
+        <origin xyz="0 0.055 0" rpy="${pi / 2} 0 0" />
+        <geometry>
+          <cylinder radius="0.034" length="0.110" />
+        </geometry>
+        <material name="arm_joint_dark" />
+      </visual>
+      <collision>
+        <origin xyz="0 0.055 0" rpy="${pi / 2} 0 0" />
+        <geometry>
+          <cylinder radius="0.032" length="0.080" />
+        </geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="0.45" length="0.110" radius="0.034">
+        <origin xyz="0 0.055 0" rpy="${pi / 2} 0 0" />
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Joint 5: wrist_2_joint (+Z, origin y = +0.110 m) -->
+    <joint name="wrist_2_joint" type="revolute">
+      <parent link="wrist_1_link" />
+      <child link="wrist_2_link" />
+      <origin xyz="0 0.110 0" rpy="0 0 0" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-pi}" upper="${pi}" effort="50.0" velocity="3.0" />
+      <dynamics damping="0.3" friction="0.05" />
+    </joint>
+
+    <link name="wrist_2_link">
+      <visual>
+        <origin xyz="0 0 0.0475" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.032" length="0.095" />
+        </geometry>
+        <material name="arm_blue" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.0475" rpy="0 0 0" />
+        <geometry>
+          <cylinder radius="0.030" length="0.070" />
+        </geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="0.40" length="0.095" radius="0.032">
+        <origin xyz="0 0 0.0475" rpy="0 0 0" />
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Joint 6: wrist_3_joint (+X, origin z = +0.095 m) -->
+    <joint name="wrist_3_joint" type="revolute">
+      <parent link="wrist_2_link" />
+      <child link="wrist_3_link" />
+      <origin xyz="0 0 0.095" rpy="0 0 0" />
+      <axis xyz="1 0 0" />
+      <limit lower="${-pi}" upper="${pi}" effort="40.0" velocity="3.2" />
+      <dynamics damping="0.2" friction="0.05" />
+    </joint>
+
+    <link name="wrist_3_link">
+      <visual>
+        <origin xyz="0.020 0 0" rpy="0 ${pi / 2} 0" />
+        <geometry>
+          <cylinder radius="0.030" length="0.040" />
+        </geometry>
+        <material name="arm_joint_dark" />
+      </visual>
+      <collision>
+        <origin xyz="0.020 0 0" rpy="0 ${pi / 2} 0" />
+        <geometry>
+          <cylinder radius="0.028" length="0.036" />
+        </geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="0.25" length="0.040" radius="0.030">
+        <origin xyz="0.020 0 0" rpy="0 ${pi / 2} 0" />
+      </xacro:inertial_cylinder>
+    </link>
+
+  </xacro:macro>
+
+</robot>

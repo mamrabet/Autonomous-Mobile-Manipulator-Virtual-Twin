@@ -137,8 +137,36 @@ def generate_launch_description() -> LaunchDescription:
         output="screen",
     )
 
+    # 5c. Spawn arm_controller (6-DOF JointTrajectoryController for MoveIt 2 & IK demos).
+    arm_controller_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "arm_controller",
+            "--controller-manager",
+            "/controller_manager",
+            "--controller-manager-timeout",
+            "30",
+        ],
+        output="screen",
+    )
+
+    # 5d. Spawn gripper_controller (parallel-jaw JointTrajectoryController).
+    gripper_controller_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "gripper_controller",
+            "--controller-manager",
+            "/controller_manager",
+            "--controller-manager-timeout",
+            "30",
+        ],
+        output="screen",
+    )
+
     # Event-chain controller startup: spawn_robot -> joint_state_broadcaster
-    # -> diff_drive_controller
+    # -> diff_drive_controller -> arm_controller & gripper_controller
     # This avoids startup race conditions before gz_ros2_control registers /controller_manager.
     load_joint_state_broadcaster = RegisterEventHandler(
         event_handler=OnProcessExit(
@@ -151,6 +179,13 @@ def generate_launch_description() -> LaunchDescription:
         event_handler=OnProcessExit(
             target_action=joint_state_broadcaster_spawner,
             on_exit=[diff_drive_controller_spawner],
+        )
+    )
+
+    load_manipulation_controllers = RegisterEventHandler(
+        event_handler=OnProcessExit(
+            target_action=diff_drive_controller_spawner,
+            on_exit=[arm_controller_spawner, gripper_controller_spawner],
         )
     )
 
@@ -198,6 +233,7 @@ def generate_launch_description() -> LaunchDescription:
             spawn_robot,
             load_joint_state_broadcaster,
             load_diff_drive_controller,
+            load_manipulation_controllers,
             rviz2,
         ]
     )

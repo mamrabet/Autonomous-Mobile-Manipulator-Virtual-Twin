@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<!-- Parallel-jaw robotic gripper and Tool Center Point (tcp_link) mounted on wrist_3_link.
+     tcp_link sits at (+0.12, 0, 0) from wrist_3_link, matching make_ur5e_chain() tcp_offset. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="gripper_dark">
+    <color rgba="0.16 0.18 0.22 1.0" />
+  </material>
+  <material name="finger_orange">
+    <color rgba="0.92 0.42 0.12 1.0" />
+  </material>
+
+  <xacro:macro name="apex_gripper" params="parent_link">
+
+    <!-- Gripper palm housing fixed to wrist_3_link -->
+    <joint name="gripper_base_joint" type="fixed">
+      <parent link="${parent_link}" />
+      <child link="gripper_base_link" />
+      <origin xyz="0.040 0 0" rpy="0 0 0" />
+    </joint>
+
+    <link name="gripper_base_link">
+      <visual>
+        <origin xyz="0.015 0 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.030 0.105 0.045" />
+        </geometry>
+        <material name="gripper_dark" />
+      </visual>
+      <collision>
+        <origin xyz="0.015 0 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.028 0.100 0.042" />
+        </geometry>
+      </collision>
+      <xacro:inertial_box mass="0.30" x="0.030" y="0.105" z="0.045">
+        <origin xyz="0.015 0 0" rpy="0 0 0" />
+      </xacro:inertial_box>
+    </link>
+
+    <!-- Left parallel jaw finger (slides along +Y from 0.000 m closed to 0.040 m open) -->
+    <joint name="left_finger_joint" type="prismatic">
+      <parent link="gripper_base_link" />
+      <child link="left_finger_link" />
+      <origin xyz="0.030 0.008 0" rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+      <limit lower="0.0" upper="0.040" effort="30.0" velocity="0.15" />
+      <dynamics damping="0.4" friction="0.1" />
+    </joint>
+
+    <link name="left_finger_link">
+      <visual>
+        <origin xyz="0.040 0.006 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.080 0.012 0.022" />
+        </geometry>
+        <material name="finger_orange" />
+      </visual>
+      <collision>
+        <origin xyz="0.040 0.006 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.076 0.011 0.020" />
+        </geometry>
+      </collision>
+      <xacro:inertial_box mass="0.08" x="0.080" y="0.012" z="0.022">
+        <origin xyz="0.040 0.006 0" rpy="0 0 0" />
+      </xacro:inertial_box>
+    </link>
+
+    <!-- Right parallel jaw finger (slides along -Y from 0.000 m closed to 0.040 m open) -->
+    <joint name="right_finger_joint" type="prismatic">
+      <parent link="gripper_base_link" />
+      <child link="right_finger_link" />
+      <origin xyz="0.030 -0.008 0" rpy="0 0 0" />
+      <axis xyz="0 -1 0" />
+      <limit lower="0.0" upper="0.040" effort="30.0" velocity="0.15" />
+      <dynamics damping="0.4" friction="0.1" />
+    </joint>
+
+    <link name="right_finger_link">
+      <visual>
+        <origin xyz="0.040 -0.006 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.080 0.012 0.022" />
+        </geometry>
+        <material name="finger_orange" />
+      </visual>
+      <collision>
+        <origin xyz="0.040 -0.006 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.076 0.011 0.020" />
+        </geometry>
+      </collision>
+      <xacro:inertial_box mass="0.08" x="0.080" y="0.012" z="0.022">
+        <origin xyz="0.040 -0.006 0" rpy="0 0 0" />
+      </xacro:inertial_box>
+    </link>
+
+    <!-- Tool Center Point (TCP) midway between fingertips: 0.040 + 0.080 = +0.120 m from wrist_3_link -->
+    <joint name="tcp_joint" type="fixed">
+      <parent link="gripper_base_link" />
+      <child link="tcp_link" />
+      <origin xyz="0.080 0 0" rpy="0 0 0" />
+    </joint>
+
+    <link name="tcp_link" />
+
+  </xacro:macro>
+
+</robot>

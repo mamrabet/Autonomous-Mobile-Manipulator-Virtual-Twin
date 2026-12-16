@@ -2,12 +2,26 @@
 <!-- ros2_control hardware interfaces and gz_ros2_control Gazebo Harmonic plugin for apex_moma. -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+  <xacro:macro name="arm_position_joint" params="name min_pos max_pos init_pos">
+    <joint name="${name}">
+      <command_interface name="position">
+        <param name="min">${min_pos}</param>
+        <param name="max">${max_pos}</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">${init_pos}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
   <xacro:macro name="apex_ros2_control" params="controllers_yaml">
     <ros2_control name="GazeboSimSystem" type="system">
       <hardware>
         <plugin>gz_ros2_control/GazeboSimSystem</plugin>
       </hardware>
 
+      <!-- Mobile base differential-drive wheels (velocity-controlled) -->
       <joint name="left_wheel_joint">
         <command_interface name="velocity">
           <param name="min">-15.0</param>
@@ -25,6 +39,18 @@
         <state_interface name="position"/>
         <state_interface name="velocity"/>
       </joint>
+
+      <!-- 6-DOF industrial arm joints (position-controlled; initialized to non-singular ready pose) -->
+      <xacro:arm_position_joint name="shoulder_pan_joint"  min_pos="-3.1416" max_pos="3.1416" init_pos="0.0"/>
+      <xacro:arm_position_joint name="shoulder_lift_joint" min_pos="-2.4"    max_pos="2.4"    init_pos="-0.35"/>
+      <xacro:arm_position_joint name="elbow_joint"         min_pos="-2.8"    max_pos="2.8"    init_pos="0.90"/>
+      <xacro:arm_position_joint name="wrist_1_joint"       min_pos="-3.1416" max_pos="3.1416" init_pos="-0.55"/>
+      <xacro:arm_position_joint name="wrist_2_joint"       min_pos="-3.1416" max_pos="3.1416" init_pos="0.0"/>
+      <xacro:arm_position_joint name="wrist_3_joint"       min_pos="-3.1416" max_pos="3.1416" init_pos="0.0"/>
+
+      <!-- Parallel-jaw gripper prismatic fingers (0.00 m closed .. 0.04 m open) -->
+      <xacro:arm_position_joint name="left_finger_joint"   min_pos="0.0"     max_pos="0.040"  init_pos="0.020"/>
+      <xacro:arm_position_joint name="right_finger_joint"  min_pos="0.0"     max_pos="0.040"  init_pos="0.020"/>
     </ros2_control>
 
     <gazebo>
