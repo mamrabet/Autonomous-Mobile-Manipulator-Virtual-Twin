@@ -20,9 +20,20 @@ cc_library(
 )
 
 cc_library(
+    name = "dwa",
+    srcs = ["dwa.cpp"],
+    hdrs = ["dwa.hpp"],
+    deps = [
+        "//core/math:angles",
+        "//core/math:pose2d",
+    ],
+)
+
+cc_library(
     name = "planning",
     deps = [
         ":a_star",
+        ":dwa",
         ":occupancy_grid",
     ],
 )
@@ -34,6 +45,18 @@ cc_test(
     deps = [
         ":a_star",
         ":occupancy_grid",
+        "//core/math:pose2d",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "dwa_test",
+    size = "small",
+    srcs = ["dwa_test.cpp"],
+    deps = [
+        ":dwa",
+        "//core/math:angles",
         "//core/math:pose2d",
         "@googletest//:gtest_main",
     ],
