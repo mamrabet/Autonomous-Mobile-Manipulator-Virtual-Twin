@@ -89,6 +89,11 @@
   <disable_collisions link1="wrist_3_link" link2="gripper_base_link" reason="Adjacent"/>
   <disable_collisions link1="gripper_base_link" link2="left_finger_link" reason="Adjacent"/>
   <disable_collisions link1="gripper_base_link" link2="right_finger_link" reason="Adjacent"/>
+  <disable_collisions link1="gripper_base_link" link2="camera_link" reason="Adjacent"/>
+  <disable_collisions link1="wrist_3_link" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="wrist_2_link" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="left_finger_link" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="right_finger_link" link2="camera_link" reason="Never"/>
   <disable_collisions link1="left_finger_link" link2="right_finger_link" reason="Adjacent"/>
 
   <disable_collisions link1="left_wheel_link" link2="right_wheel_link" reason="Never"/>

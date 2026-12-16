@@ -37,6 +37,9 @@ def generate_launch_description() -> LaunchDescription:
     headless = LaunchConfiguration("headless")
     use_rviz = LaunchConfiguration("use_rviz")
     enable_camera = LaunchConfiguration("enable_camera")
+    spawn_x = LaunchConfiguration("spawn_x")
+    spawn_y = LaunchConfiguration("spawn_y")
+    spawn_yaw = LaunchConfiguration("spawn_yaw")
 
     # Expand Xacro with simulation plugins & ros2_control enabled.
     # ParameterValue(..., value_type=str) prevents ROS 2 from parsing XML as YAML.
@@ -91,11 +94,13 @@ def generate_launch_description() -> LaunchDescription:
             "-topic",
             "robot_description",
             "-x",
-            "0.0",
+            spawn_x,
             "-y",
-            "0.0",
+            spawn_y,
             "-z",
             "0.05",
+            "-Y",
+            spawn_yaw,
         ],
         output="screen",
     )
@@ -182,10 +187,17 @@ def generate_launch_description() -> LaunchDescription:
         )
     )
 
-    load_manipulation_controllers = RegisterEventHandler(
+    load_arm_controller = RegisterEventHandler(
         event_handler=OnProcessExit(
             target_action=diff_drive_controller_spawner,
-            on_exit=[arm_controller_spawner, gripper_controller_spawner],
+            on_exit=[arm_controller_spawner],
+        )
+    )
+
+    load_gripper_controller = RegisterEventHandler(
+        event_handler=OnProcessExit(
+            target_action=arm_controller_spawner,
+            on_exit=[gripper_controller_spawner],
         )
     )
 
@@ -225,6 +237,21 @@ def generate_launch_description() -> LaunchDescription:
                 default_value="false",
                 description="Enable RGB-D camera rendering (turn on in Phase 5 perception).",
             ),
+            DeclareLaunchArgument(
+                "spawn_x",
+                default_value="0.0",
+                description="Initial robot spawn X position [m] in Gazebo world.",
+            ),
+            DeclareLaunchArgument(
+                "spawn_y",
+                default_value="0.0",
+                description="Initial robot spawn Y position [m] in Gazebo world.",
+            ),
+            DeclareLaunchArgument(
+                "spawn_yaw",
+                default_value="0.0",
+                description="Initial robot spawn yaw [rad] in Gazebo world.",
+            ),
             gz_sim_gui,
             gz_sim_headless,
             robot_state_publisher,
@@ -233,7 +260,8 @@ def generate_launch_description() -> LaunchDescription:
             spawn_robot,
             load_joint_state_broadcaster,
             load_diff_drive_controller,
-            load_manipulation_controllers,
+            load_arm_controller,
+            load_gripper_controller,
             rviz2,
         ]
     )

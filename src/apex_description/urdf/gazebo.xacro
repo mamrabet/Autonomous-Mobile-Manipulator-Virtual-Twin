@@ -25,6 +25,17 @@
       <mu2>0.001</mu2>
     </gazebo>
 
+    <!-- High-grip rubber-pad surface friction on parallel gripper fingers for reliable grasping -->
+    <gazebo reference="left_finger_link">
+      <mu1>3.0</mu1>
+      <mu2>3.0</mu2>
+    </gazebo>
+
+    <gazebo reference="right_finger_link">
+      <mu1>3.0</mu1>
+      <mu2>3.0</mu2>
+    </gazebo>
+
     <!-- 2D LiDAR sensor (360 deg, 10 Hz, realistic Gaussian range noise) -->
     <gazebo reference="lidar_link">
       <sensor name="lidar" type="gpu_lidar">

@@ -14,11 +14,11 @@
   <xacro:include filename="$(find apex_description)/urdf/arm.xacro"/>
   <xacro:include filename="$(find apex_description)/urdf/gripper.xacro"/>
 
-  <!-- Instantiate differential-drive mobile base, sensor suite, 6-DOF arm, and parallel gripper -->
+  <!-- Instantiate differential-drive mobile base, 6-DOF arm, parallel gripper, and sensor suite -->
   <xacro:apex_mobile_base/>
-  <xacro:apex_sensors parent_link="base_link"/>
   <xacro:apex_arm parent_link="arm_mount_link"/>
   <xacro:apex_gripper parent_link="wrist_3_link"/>
+  <xacro:apex_sensors parent_link="base_link" camera_parent_link="gripper_base_link"/>
 
   <!-- Gazebo Harmonic physics, sensors, and ros2_control plugins (enabled in simulation) -->
   <xacro:if value="$(arg use_sim)">

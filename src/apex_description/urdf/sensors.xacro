@@ -32,7 +32,7 @@
     <color rgba="0.15 0.65 0.35 1.0" />
   </material>
 
-  <xacro:macro name="apex_sensors" params="parent_link">
+  <xacro:macro name="apex_sensors" params="parent_link camera_parent_link:=gripper_base_link">
     <!-- 2D LiDAR mounted at front of top deck (bottom flush with deck z = +0.12 m) -->
     <joint name="lidar_joint" type="fixed">
       <parent link="${parent_link}" />
@@ -83,11 +83,11 @@
       </xacro:inertial_box>
     </link>
 
-    <!-- RGB-D depth camera mounted on front chassis face (clear of LiDAR and UR5e arm) -->
+    <!-- Eye-in-hand RGB-D depth camera mounted on top of gripper palm looking over fingers -->
     <joint name="camera_joint" type="fixed">
-      <parent link="${parent_link}" />
+      <parent link="${camera_parent_link}" />
       <child link="camera_link" />
-      <origin xyz="0.365 0.0 0.06" rpy="0 0 0" />
+      <origin xyz="0.015 0.0 0.042" rpy="0 0.12 0" />
     </joint>
 
     <link name="camera_link">
