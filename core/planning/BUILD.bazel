@@ -1,0 +1,40 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "occupancy_grid",
+    srcs = ["occupancy_grid.cpp"],
+    hdrs = ["occupancy_grid.hpp"],
+    deps = ["//core/math:pose2d"],
+)
+
+cc_library(
+    name = "a_star",
+    srcs = ["a_star.cpp"],
+    hdrs = ["a_star.hpp"],
+    deps = [
+        ":occupancy_grid",
+        "//core/math:pose2d",
+    ],
+)
+
+cc_library(
+    name = "planning",
+    deps = [
+        ":a_star",
+        ":occupancy_grid",
+    ],
+)
+
+cc_test(
+    name = "a_star_test",
+    size = "small",
+    srcs = ["a_star_test.cpp"],
+    deps = [
+        ":a_star",
+        ":occupancy_grid",
+        "//core/math:pose2d",
+        "@googletest//:gtest_main",
+    ],
+)
