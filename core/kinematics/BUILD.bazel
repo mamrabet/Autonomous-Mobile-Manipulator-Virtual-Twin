@@ -1,0 +1,51 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "kinematic_chain",
+    srcs = ["kinematic_chain.cpp"],
+    hdrs = ["kinematic_chain.hpp"],
+    deps = [
+        "//core/math:quaternion",
+        "//core/math:transform3d",
+        "//core/math:vec3d",
+        "@eigen",
+    ],
+)
+
+cc_library(
+    name = "ik_solver",
+    srcs = ["ik_solver.cpp"],
+    hdrs = ["ik_solver.hpp"],
+    deps = [
+        ":kinematic_chain",
+        "//core/math:quaternion",
+        "//core/math:transform3d",
+        "//core/math:vec3d",
+        "@eigen",
+    ],
+)
+
+cc_library(
+    name = "kinematics",
+    deps = [
+        ":ik_solver",
+        ":kinematic_chain",
+    ],
+)
+
+cc_test(
+    name = "kinematics_test",
+    size = "small",
+    srcs = ["kinematics_test.cpp"],
+    deps = [
+        ":ik_solver",
+        ":kinematic_chain",
+        "//core/math:quaternion",
+        "//core/math:transform3d",
+        "//core/math:vec3d",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
