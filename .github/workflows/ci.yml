@@ -1,0 +1,56 @@
+name: APEX MoMa CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  core-cpp-tests:
+    name: Pure C++20 Core Tests & Benchmarks (Bazel)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Bazel repository cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/bazel
+          key: bazel-${{ runner.os }}-${{ hashFiles('MODULE.bazel', '.bazelversion') }}
+          restore-keys: |
+            bazel-${{ runner.os }}-
+
+      - name: Install Bazelisk
+        run: |
+          curl -fsSL https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 \
+            -o /usr/local/bin/bazel
+          chmod +x /usr/local/bin/bazel
+
+      - name: Run all pure C++20 unit tests
+        run: bazel test //core/... --test_output=errors
+
+      - name: Build optimized C++20 benchmark suite
+        run: bazel build -c opt //core/benchmarks/...
+
+  lint:
+    name: C++ & Python Formatting / Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install clang-format and ruff
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-format python3-pip
+          pip3 install --break-system-packages ruff
+
+      - name: Check Python lint (ruff)
+        run: ruff check src/
+
+      - name: Check C++ formatting (clang-format)
+        run: |
+          find core src -type f \( -name '*.hpp' -o -name '*.cpp' \) \
+            -exec clang-format --dry-run --Werror {} +
