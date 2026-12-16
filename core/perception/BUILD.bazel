@@ -1,0 +1,42 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "pinhole_camera",
+    srcs = ["pinhole_camera.cpp"],
+    hdrs = ["pinhole_camera.hpp"],
+    deps = [
+        "//core/math:transform3d",
+        "//core/math:vec3d",
+    ],
+)
+
+cc_library(
+    name = "point_cloud_processor",
+    srcs = ["point_cloud_processor.cpp"],
+    hdrs = ["point_cloud_processor.hpp"],
+    deps = ["//core/math:vec3d"],
+)
+
+cc_library(
+    name = "perception",
+    deps = [
+        ":pinhole_camera",
+        ":point_cloud_processor",
+    ],
+)
+
+cc_test(
+    name = "perception_test",
+    size = "small",
+    srcs = ["perception_test.cpp"],
+    deps = [
+        ":pinhole_camera",
+        ":point_cloud_processor",
+        "//core/math:quaternion",
+        "//core/math:transform3d",
+        "//core/math:vec3d",
+        "@googletest//:gtest_main",
+    ],
+)
